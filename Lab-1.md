@@ -50,5 +50,5 @@ Create a wiki page for your lab assignment through GitHub. Put the screenshots o
 
 ### 9.Creatly Tool ###
 
-Draw the class diagram for school library system ###
+Draw the class diagram for school library system
 
