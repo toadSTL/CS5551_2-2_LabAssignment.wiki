@@ -26,36 +26,11 @@ We have used googlees OAuth2.0 service to provide the social login.  This requir
 
 Next we included provide our clientID and set up buttons for login and logout.  These buttons refer to 'onSignIn()' and 'signOut() functions.  Notably the sign in button is handled by the class name of the \<div\>, "g-signin2" and it is not necessary to create a button object.
 
-```html
-	<meta name="google-signin-client_id" content="790101742280-qcvrrjjisd4i1p4e870luieilj49b7nm.apps.googleusercontent.com">
-		...
-		<div class="g-signin2" data-onsuccess="onSignIn"></div>
-		...
-		<button onclick="signOut()" class="button">Sign Out</button>
-```
+![snippit](https://raw.githubusercontent.com/toadSTL/CS5551_2-2_LabAssignment/master/Lab1/documentation/snippit1.png)
+
 Finally we need to provide the functionality of hiding the parts of the web app which should not be available to the user until they sign in, and re-hiding them after the user signs out.  This is handled in our 'onSignIn(googleUser)' function and our 'signOut()' function.  The sign in function also handles displaying successful sign in information.
 
-```javascript
-function onSignIn(googleUser){
-    "use strict";
-    var profile=googleUser.getBasicProfile();
-    $(".g-signin2").css("display","none");
-    $(".login").css("display","none");
-    $(".content").css("display","block");
-    $("#sucess").text(profile.getEmail()+" successfully logged in!");
-}
-
-function signOut(){
-    "use strict";
-    var auth2 = gapi.auth2.getAuthInstance();
-    auth2.signOut().then(function(){
-        $(".g-signin2").css("display","block");
-        $(".login").css("display","block");
-        $(".content").css("display","none");
-
-    });
-}
-```
+![snippit2](https://raw.githubusercontent.com/toadSTL/CS5551_2-2_LabAssignment/master/Lab1/documentation/snippit2.png)
 
 Below is a screenshot of the google sign-in in action followed by a screenshot of the page once a user is successfully signed in:
 
@@ -75,81 +50,16 @@ After a user has registered, they can then login by providing their 'username' a
 
 For our home page we created a mashup web application using the Google Knowledge Graph Search API and the Web Speech API.
 We began by implementing the Google Knowledge Graph Search.  The HTML is simple:
-```html
-                <input type="text"  ng-model="searchTerm" style="width: 80%;color: black;"  placeholder="Enter search term...">
-                <input type="button" ng-click="gKnowledgeSearch()" style="color: black" class="button" value="Search Google Knowledge Graph">
-```
+
+![snippit](https://raw.githubusercontent.com/toadSTL/CS5551_2-2_LabAssignment/master/Lab1/documentation/snippit3.png)
+
 We create a text field to take the input search terms, and then create a button to call 'gKnowlegeSearch()' Function.  In order to call the Google Knowledge Graph Search API, we set up params providing the search term and our API key for our web app.  If we get a valid response we use local storage to display that information on the home page. We can tell if the response is validbecause we are searching for only the first response and an invalid result will have 'response.itemListElement.length' of 0.  If not we let the user know that Google Knowledge Graph Search API returned no results for the search term.
 
-```javascript
-$scope.gKnowledgeSearch = function() {
-        var service_url = "https://kgsearch.googleapis.com/v1/entities:search";
-        var params = {
-            "query": $scope.searchTerm,
-            "limit": 1,
-            "indent": true,
-            "key" : "AIzaSyBTAZVHIXn7L1PIUUe0MUyGWvyYwrH_rRA"
-        };
-        $.getJSON(service_url + "?callback=?", params, function(response) {
-            if(response.itemListElement.length === 1){
-                localStorage.setItem("resName", response.itemListElement[0].result.name);
-                localStorage.setItem("resDesc", response.itemListElement[0].result.detailedDescription.articleBody);
-                document.getElementById("resName").innerHTML = localStorage.getItem("resName");
-                document.getElementById("resDesc").innerHTML = localStorage.getItem("resDesc");
-            }else{
-                document.getElementById("resName").innerHTML = "No result for search term:  " + $scope.searchTerm;
-                document.getElementById("resDesc").innerHTML = "";
-            }
-        });
-    };
-```
+![snippit](https://raw.githubusercontent.com/toadSTL/CS5551_2-2_LabAssignment/master/Lab1/documentation/snippit4.png)
 
 Next we include the Web Speech API function.  The HTML for this is similar to that for the Google Search API; we create a button which will initiate listening, by calling our 'listen()' function.  This function simply starts the 'SpeechRecognition'.  Once the user finishes speaking the the 'SpeechRecognition' is ended by the 'onspeechend()' function.  The 'onresult()' function is where we can set the word recognized to our search term variable which will then be passed to the Google Search API.  Here we also display the recognized term(s) to the user.  The 'onnomatch()' and 'onerror()' functions handle issues with the speech recognition.
 
-```javascript
-
-    var SpeechRecognition = SpeechRecognition || webkitSpeechRecognition;
-    var SpeechGrammarList = SpeechGrammarList || webkitSpeechGrammarList;
-    var SpeechRecognitionEvent = SpeechRecognitionEvent || webkitSpeechRecognitionEvent;
-
-    var words = [];
-    var grammar = "#JSGF V1.0; grammar words; public <word> = " + words.join(" | ") + " ;";
-
-    var recognition = new SpeechRecognition();
-    var speechRecognitionList = new SpeechGrammarList();
-    speechRecognitionList.addFromString(grammar, 1);
-    recognition.grammars = speechRecognitionList;
-    recognition.lang = "en-US";
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    var diagnostic = document.querySelector(".output");
-
-    $scope.listen = function() {
-        recognition.start();
-    };
-
-    recognition.onresult = function(event) {
-        var last = event.results.length - 1;
-        var word = event.results[last][0].transcript;
-
-        $scope.searchTerm = word;
-        diagnostic.textContent = "Result received: " + word + ".";
-    };
-
-    recognition.onspeechend = function() {
-        recognition.stop();
-    };
-
-    recognition.onnomatch = function(event) {
-        diagnostic.textContent =
-            "Didn't recognise that word.";
-    };
-
-    recognition.onerror = function(event) {
-        diagnostic.textContent = "Error occurred in recognition: " + event.error;
-    };
-```
+![snippit](https://raw.githubusercontent.com/toadSTL/CS5551_2-2_LabAssignment/master/Lab1/documentation/snippit5.png)
 
 Below are screenshots which demonstrate the use of the mashup web app.  First is a simple Google Knowledge Graph Search using the text box.  As you can see the name of the entity and the detailed description are displayed.
 
@@ -174,71 +84,13 @@ About Page:
 
 Contact us Page:
 
-
+![contact us page](https://raw.githubusercontent.com/toadSTL/CS5551_2-2_LabAssignment/master/Lab1/documentation/contactPage.png)
 
 ### 4.User Interface ###
 
 We used custom css3 and bootstrap to help make the web application look nice.  We have included non-copyrighted background image and a non-copyrighted image of microphone. Below is our style.css, but we also make use of several classes provided by bootstrap such as 'col-md-4', 'col-md-offset-4', and 'alert alert-success':
 
-```css
-body {
-    background-color: silver;
-    background-image: url("http://localhost:63342/Lab1/source/images/abstract-astro-astronomy-956999.jpg");
-    background-size: cover;
-    color: white;
-}
-
-.login{
-    background-color: darkgrey;
-    color: white;
-    padding: 40px;
-    margin-top: 20%;
-}
-
-.content{
-    display: none;
-    background-color: darkgrey;
-    color: white;
-    padding: 40px;
-    margin-top: 20%;
-}
-
-.container {
-    background-color: darkgrey;
-    width: 40%;
-    min-width: 300px;
-    margin-left: auto;
-    margin-right: auto;
-    margin-top: 10%;
-    margin-bottom: auto;
-    padding: 40px;
-}
-
-a.button {
-    -webkit-appearance: button;
-    -moz-appearance: button;
-    appearance: button;
-    text-decoration: none;
-    color: black;
-    padding: 10px;
-}
-.button{
-    color: black;
-}
-
-.loginbutton{
-    color: black;
-    background-color: dimgrey;
-}
-.registerbutton{
-    color: black;
-    backgroud-color: lightgrey;
-}
-
-.regFields{
-    display: none;
-}
-```
+![snippit](https://raw.githubusercontent.com/toadSTL/CS5551_2-2_LabAssignment/master/Lab1/documentation/snippit6.png)
 
 ### 5.Quality Check ###
 
